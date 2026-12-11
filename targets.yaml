@@ -1,0 +1,28 @@
+# Apps the monitor watches. Order follows the guide's suggested rollout.
+#
+# name:        label used in alerts
+# service_id:  Render service id (srv-...). URLs and custom domains are read from Render.
+# kind:        web (request-log rules + probes) or static (probes; any HTML change outside a deploy is critical)
+# urls:        optional; overrides the URLs found in Render
+# key_pages:   pages to hash for tampering (home, login, checkout)
+# login_paths: POST paths whose 4xx responses count as failed logins (brute-force rule from Render logs)
+# owner:       who gets called; fill these in
+targets:
+  - {name: Ringcentral-Tickets,      service_id: srv-dbpvo5ijnfac73ektb4g, kind: web, key_pages: ["/"], owner: ""}
+  - {name: TDC_Support,              service_id: srv-d9kucedbedkc73bggg9g, kind: web, key_pages: ["/"], owner: ""}
+  - {name: Zoom-BRD,                 service_id: srv-d9qjhh2jobas738784h0, kind: web, key_pages: ["/"], owner: ""}
+  - {name: Dialpad-BRD,              service_id: srv-d9g66a7lk1mc73a1lsqg, kind: web, key_pages: ["/"], owner: ""}
+  - {name: RingCeltral RingEX BRD,   service_id: srv-d9fbq9navr4c73btog20, kind: web, key_pages: ["/"], owner: ""}
+  - {name: porting-tracker,          service_id: srv-d9c6006q1p3s73d53bh0, kind: web, key_pages: ["/"], owner: ""}
+  - {name: tdc-lead-assistant,       service_id: srv-d95544u7r5hc73e1jpbg, kind: web, key_pages: ["/"], owner: ""}
+  - {name: TDC-Lead-Assistant-UK,    service_id: srv-d91tgda8qa3s73b763fg, kind: web, key_pages: ["/"], owner: ""}
+  - {name: TDC-Microsite,            service_id: srv-d90cni3sq97s7398t25g, kind: web, key_pages: ["/"], owner: ""}
+  - {name: cm-growth-os-web-prod,    service_id: srv-d87vh6f7f7vs73dt5rhg, kind: web, key_pages: ["/"], owner: ""}
+  - {name: cm-ai-team-web-prod,      service_id: srv-d9em7b6rnols73eh6big, kind: web, key_pages: ["/"], owner: ""}
+  - {name: chile-mojo-recipe-writer, service_id: srv-d86614brjlhs73ai01m0, kind: web, key_pages: ["/"], owner: ""}
+  - {name: chile-mojo-recipe-api,    service_id: srv-d85fru8g4nts73fuofgg, kind: web, key_pages: ["/"], owner: ""}
+  - {name: Agentdesk-Trading-Lab,    service_id: srv-d826i24vikkc73ediul0, kind: web, key_pages: ["/"], owner: ""}
+  - {name: tdc-mission-control-uk-web, service_id: srv-dboksj3rjlhs73ekfp5g, kind: web, key_pages: ["/"], owner: ""}
+  - {name: telcodatacloud-website,   service_id: srv-da2ke3vqj5pc7380gu0g, kind: static, key_pages: ["/"], owner: ""}
+  - {name: TDC-Website,              service_id: srv-da2k8evqj5pc738066l0, kind: static, key_pages: ["/"], owner: ""}
+  - {name: house-rules,              service_id: srv-da61f9gu01pc738sdqe0, kind: static, key_pages: ["/"], owner: ""}

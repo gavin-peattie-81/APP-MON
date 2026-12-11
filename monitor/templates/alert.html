@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Alert {{ a.id }}{% endblock %}
+{% block body %}
+<p><a href="/">&larr; All alerts</a></p>
+<h1 style="font-size:20px"><span class="sev {{ a.severity }}">{{ a.severity }}</span> {{ a.title }}</h1>
+<table>
+<tr><th>App</th><td>{{ a.app or '-' }}</td></tr>
+<tr><th>Rule</th><td>{{ a.rule }}</td></tr>
+<tr><th>Seen</th><td>{{ a.count }} time(s), {{ a.first_seen.strftime('%Y-%m-%d %H:%M:%S') }} to {{ a.last_seen.strftime('%Y-%m-%d %H:%M:%S') }} UTC</td></tr>
+<tr><th>First action</th><td>{{ a.details.first_action }}</td></tr>
+{% if a.link %}<tr><th>Logs</th><td><a href="{{ a.link }}" rel="noopener noreferrer" target="_blank">{{ a.link }}</a></td></tr>{% endif %}
+{% if runbook %}<tr><th>Runbook</th><td><a href="{{ runbook }}" rel="noopener noreferrer" target="_blank">{{ runbook }}</a></td></tr>{% endif %}
+<tr><th>Status</th><td>{{ a.status }}{% if a.acked_by %} by {{ a.acked_by }} at {{ a.acked_at.strftime('%Y-%m-%d %H:%M') }} UTC{% endif %}</td></tr>
+</table>
+<h2>What was seen</h2>
+<pre>{{ a.details | tojson(indent=2) }}</pre>
+<h2>Triage</h2>
+<form method="post" action="/alerts/{{ a.id }}/status" class="filters">
+  <button name="status" value="acked">Acknowledge</button>
+  <button name="status" value="real" class="primary">Mark real</button>
+  <button name="status" value="false_alarm">Mark false alarm</button>
+  <button name="status" value="open">Reopen</button>
+</form>
+<p class="st">Marking alerts real or false alarm feeds the per-rule precision on the Rules page.</p>
+{% endblock %}

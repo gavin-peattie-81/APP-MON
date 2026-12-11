@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}App Monitor{% endblock %}</title>
+<style>
+:root{--bg:#f7f7f5;--card:#fff;--ink:#1d1d1b;--muted:#6b6b66;--line:#e4e4df;--crit:#b42318;--high:#c4320a;--med:#b54708;--low:#475467;--ok:#027a48}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;background:var(--bg);color:var(--ink)}
+header{display:flex;align-items:center;gap:24px;padding:12px 24px;background:var(--card);border-bottom:1px solid var(--line)}
+header b{font-size:16px}header nav a{margin-right:16px;color:var(--ink);text-decoration:none}header nav a:hover{text-decoration:underline}
+header .who{margin-left:auto;color:var(--muted)}
+main{max-width:1200px;margin:0 auto;padding:24px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px}
+.card .n{font-size:26px;font-weight:600}.card .l{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:12px;color:var(--muted);font-weight:600;background:#fafaf8}
+tr:last-child td{border-bottom:0}a{color:#1849a9}
+.sev{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:600;color:#fff}
+.sev.critical{background:var(--crit)}.sev.high{background:var(--high)}.sev.medium{background:var(--med)}.sev.low{background:var(--low)}
+.st{font-size:12px;color:var(--muted)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px}
+form.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
+select,input,button{font:inherit;padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:#fff}
+button{cursor:pointer}button.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
+pre{background:#f2f2ee;padding:12px;border-radius:6px;overflow:auto;white-space:pre-wrap}
+.ok{color:var(--ok)}.bad{color:var(--crit)}h2{font-size:15px;margin:20px 0 8px}
+@media(max-width:800px){.grid2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><b>App Monitor</b><nav><a href="/">Alerts</a><a href="/rules">Rules</a><a href="/targets">Targets</a></nav><span class="who">{{ user }}</span></header>
+<main>{% block body %}{% endblock %}</main>
+</body>
+</html>

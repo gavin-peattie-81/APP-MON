@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="cards">
+  {% for s in ["critical","high","medium","low"] %}
+  <div class="card"><div class="l">{{ s }} · {{ f.days }}d</div><div class="n">{{ sev_counts[s] }}</div></div>
+  {% endfor %}
+  <div class="card"><div class="l">Worker heartbeat</div>
+    {% set age = health.worker_heartbeat_age_seconds %}
+    <div class="n {{ 'ok' if age is not none and age < 600 else 'bad' }}">{{ (age ~ 's ago') if age is not none else 'never' }}</div></div>
+</div>
+
+<div class="grid2">
+  <table><tr><th>App</th><th>Alerts</th></tr>
+    {% for r in by_app %}<tr><td><a href="/?app_name={{ r.app|urlencode }}&days={{ f.days }}">{{ r.app or '-' }}</a></td><td>{{ r.n }}</td></tr>{% else %}<tr><td colspan="2" class="st">No alerts</td></tr>{% endfor %}
+  </table>
+  <table><tr><th>Rule</th><th>Alerts</th></tr>
+    {% for r in by_rule %}<tr><td>{{ r.rule }}</td><td>{{ r.n }}</td></tr>{% else %}<tr><td colspan="2" class="st">No alerts</td></tr>{% endfor %}
+  </table>
+</div>
+
+<form class="filters" method="get" action="/">
+  <select name="severity"><option value="">All severities</option>{% for s in ["critical","high","medium","low"] %}<option {{ 'selected' if f.severity==s }}>{{ s }}</option>{% endfor %}</select>
+  <select name="app_name"><option value="">All apps</option>{% for a in apps %}<option {{ 'selected' if f.app_name==a }}>{{ a }}</option>{% endfor %}</select>
+  <select name="status"><option value="">Any status</option>{% for s in ["open","acked","real","false_alarm"] %}<option {{ 'selected' if f.status==s }}>{{ s }}</option>{% endfor %}</select>
+  <select name="days">{% for d in [1,7,30,90] %}<option value="{{ d }}" {{ 'selected' if f.days==d }}>Last {{ d }} days</option>{% endfor %}</select>
+  <button>Filter</button>
+</form>
+
+<table>
+<tr><th>Severity</th><th>Alert</th><th>App</th><th>Rule</th><th>Count</th><th>Last seen (UTC)</th><th>Status</th></tr>
+{% for a in alerts %}
+<tr><td><span class="sev {{ a.severity }}">{{ a.severity }}</span></td>
+<td><a href="/alerts/{{ a.id }}">{{ a.title }}</a></td><td>{{ a.app }}</td><td>{{ a.rule }}</td><td>{{ a.count }}</td>
+<td>{{ a.last_seen.strftime('%Y-%m-%d %H:%M') }}</td><td class="st">{{ a.status }}</td></tr>
+{% else %}<tr><td colspan="7" class="st">No alerts match.</td></tr>{% endfor %}
+</table>
+
+<h2>Test the alert path</h2>
+<form method="post" action="/test-alert" class="filters">
+  <select name="severity">{% for s in ["low","medium","high","critical"] %}<option>{{ s }}</option>{% endfor %}</select>
+  <button class="primary">Send test alert</button>
+</form>
+{% endblock %}

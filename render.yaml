@@ -1,0 +1,91 @@
+# Render Blueprint for the app monitor. Deploy it in "My Workspace", not in the
+# workspace it watches, so a compromised app cannot silence the monitor.
+envVarGroups:
+  - name: app-mon-secrets
+    envVars:
+      - key: RENDER_API_KEY          # API key that can read the watched workspace
+        sync: false
+      - key: RENDER_OWNER_ID         # workspace id of the apps (tea-...)
+        value: tea-d805ojt7vvec73dtvr30
+      - key: SLACK_WEBHOOK_URL
+        sync: false
+      - key: TEAMS_WEBHOOK_URL
+        sync: false
+      - key: SMS_PROVIDER            # zoom or twilio; blank = zoom if ZOOM_* are set
+        value: zoom
+      - key: ZOOM_ACCOUNT_ID         # Zoom Server-to-Server OAuth app
+        sync: false
+      - key: ZOOM_CLIENT_ID
+        sync: false
+      - key: ZOOM_CLIENT_SECRET
+        sync: false
+      - key: ZOOM_SMS_FROM           # SMS-enabled Zoom Phone number, E.164 (+1...)
+        sync: false
+      - key: TWILIO_ACCOUNT_SID      # optional fallback provider
+        sync: false
+      - key: TWILIO_AUTH_TOKEN
+        sync: false
+      - key: TWILIO_FROM
+        sync: false
+      - key: SMS_TO                  # comma-separated E.164 numbers for critical alerts
+        sync: false
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        value: "587"
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASSWORD
+        sync: false
+      - key: EMAIL_FROM
+        sync: false
+      - key: EMAIL_TO                # comma-separated, for high alerts and the daily digest
+        sync: false
+      - key: RUNBOOK_URL
+        sync: false
+      - key: PUBLIC_URL              # e.g. https://app-mon-web.onrender.com
+        sync: false
+      - key: ALLOWLIST_IPS           # office IPs, uptime checkers, payment webhooks (CIDR ok)
+        sync: false
+      - key: PYTHON_VERSION
+        value: 3.12.8
+
+services:
+  - type: web
+    name: app-mon-web
+    runtime: python
+    plan: starter
+    region: oregon
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn monitor.web:app --host 0.0.0.0 --port $PORT --proxy-headers
+    healthCheckPath: /healthz
+    envVars:
+      - fromGroup: app-mon-secrets
+      - key: DATABASE_URL
+        fromDatabase: {name: app-mon-db, property: connectionString}
+      - key: DASHBOARD_USER
+        value: admin
+      - key: DASHBOARD_PASSWORD
+        generateValue: true
+      - key: INGEST_TOKEN
+        generateValue: true
+
+  - type: worker
+    name: app-mon-worker
+    runtime: python
+    plan: starter
+    region: oregon
+    buildCommand: pip install -r requirements.txt
+    startCommand: python -m monitor.worker
+    envVars:
+      - fromGroup: app-mon-secrets
+      - key: DATABASE_URL
+        fromDatabase: {name: app-mon-db, property: connectionString}
+      - key: HEARTBEAT_URL           # e.g. a healthchecks.io ping URL; silence there pages you
+        sync: false
+
+databases:
+  - name: app-mon-db
+    plan: basic-256mb
+    region: oregon
+    postgresMajorVersion: "16"

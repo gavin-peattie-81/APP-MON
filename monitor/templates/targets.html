@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Targets{% endblock %}
+{% block body %}
+<h1 style="font-size:20px">Watched apps</h1>
+<p class="st">Edit targets.yaml in the repo to add apps, key pages, login paths and owners. URLs fill in from Render after the first watch run.</p>
+<table>
+<tr><th>App</th><th>Kind</th><th>Owner</th><th>URLs</th><th>Key pages</th><th>Last deploy</th></tr>
+{% for r in rows %}
+<tr><td>{{ r.t.name }}<div class="st">{{ r.t.service_id }}</div></td><td>{{ r.t.kind }}</td><td>{{ r.t.owner or '-' }}</td>
+<td>{% for u in r.urls %}<div>{{ u }}</div>{% else %}<span class="st">pending</span>{% endfor %}</td>
+<td>{{ r.t.key_pages|join(', ') }}</td><td class="st">{{ r.last_deploy or '-' }}</td></tr>
+{% endfor %}
+</table>
+{% endblock %}

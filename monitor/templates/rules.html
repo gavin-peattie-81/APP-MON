@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Rules{% endblock %}
+{% block body %}
+<h1 style="font-size:20px">Rule precision, last 30 days</h1>
+<p class="st">Precision = alerts marked real / alerts judged. Rewrite any rule below 30% after a month.</p>
+<table>
+<tr><th>Rule</th><th>Alerts</th><th>Events folded in</th><th>Real</th><th>False alarm</th><th>Precision</th></tr>
+{% for r in rows %}
+<tr><td>{{ r.rule }}</td><td>{{ r.fired }}</td><td>{{ r.events }}</td><td>{{ r.real }}</td><td>{{ r.false_alarm }}</td>
+<td class="{{ 'bad' if r.precision is not none and r.precision < 30 }}">{{ (r.precision ~ '%') if r.precision is not none else 'not judged' }}</td></tr>
+{% else %}<tr><td colspan="6" class="st">No alerts in the last 30 days.</td></tr>{% endfor %}
+</table>
+{% endblock %}
